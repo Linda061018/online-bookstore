@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>我的订单</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .navbar { margin-bottom: 20px; }
+        footer { margin-top: 50px; padding: 20px 0; background: #f5f5f5; text-align: center; }
+        .order-card { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">📚 网上书店</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/cart">🛒 购物车</a></li>
+                <li class="nav-item"><a class="nav-link" href="/logout">退出登录</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <h2 class="mb-4">我的订单</h2>
+
+    <div th:if="${orders.isEmpty()}" class="alert alert-info">
+        暂无订单，<a href="/">去购物</a>
+    </div>
+
+    <div th:each="order : ${orders}" class="card order-card">
+        <div class="card-header">
+            <strong>订单号：</strong> <span th:text="${order.orderNo}"></span>
+            <span class="float-end">状态：<span class="badge bg-warning" th:text="${order.status}"></span></span>
+        </div>
+        <div class="card-body">
+            <p>下单时间：<span th:text="${order.createTime}"></span></p>
+            <p>总金额：¥ <span th:text="${order.totalPrice}"></span></p>
+            <a th:href="'/order/detail/' + ${order.id}" class="btn btn-sm btn-outline-primary">查看详情</a>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 网上书店系统</p>
+    </div>
+</footer>
+</body>
+</html>

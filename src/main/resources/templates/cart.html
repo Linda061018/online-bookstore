@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 - 网上书店</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .price { color: #e4393c; font-size: 18px; font-weight: bold; }
+        .navbar { margin-bottom: 20px; }
+        footer { margin-top: 50px; padding: 20px 0; background: #f5f5f5; text-align: center; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">📚 网上书店</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <form class="d-flex mx-auto" action="/" method="get">
+                <input class="form-control me-2" type="search" name="keyword" placeholder="搜索图书..." style="width: 300px;">
+                <button class="btn btn-outline-light" type="submit">搜索</button>
+            </form>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/cart">🛒 购物车</a></li>
+                <li th:if="${session.user == null}" class="nav-item">
+                    <a class="nav-link" href="/login">登录</a>
+                </li>
+                <li th:if="${session.user == null}" class="nav-item">
+                    <a class="nav-link" href="/register">注册</a>
+                </li>
+                <li th:if="${session.user != null}" class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        欢迎, <span th:text="${session.user.username}"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/orders">我的订单</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout">退出登录</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <h2 class="mb-4">我的购物车</h2>
+
+    <div th:if="${cartItems.empty}" class="alert alert-info text-center">
+        购物车空空如也～ <a href="/">去逛逛</a>
+    </div>
+
+    <div th:unless="${cartItems.empty}">
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead class="table-light">
+                <tr>
+                    <th>图书</th>
+                    <th>单价</th>
+                    <th>数量</th>
+                    <th>小计</th>
+                    <th>操作</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${cartItems}">
+                    <td>
+                        <strong th:text="${item.book.title}"></strong><br>
+                        <small class="text-muted" th:text="${item.book.author}"></small>
+                    </td>
+                    <td>¥ <span th:text="${#numbers.formatDecimal(item.book.price, 1, 2)}"></span></td>
+                    <td style="width: 150px;">
+                        <form method="post" action="/cart/update" class="d-flex">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <input type="number" name="quantity" th:value="${item.quantity}" min="1" class="form-control form-control-sm" style="width: 70px;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary ms-2">更新</button>
+                        </form>
+                    </td>
+                    <td>¥ <span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}"></span></td>
+                    <td>
+                        <form method="post" action="/cart/remove">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <button type="submit" class="btn btn-sm btn-danger">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light">
+                <tr>
+                    <td colspan="3" class="text-end"><strong>总计：</strong></td>
+                    <td colspan="2"><strong class="price">¥ <span th:text="${#numbers.formatDecimal(total, 1, 2)}"></span></strong></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="text-end mt-3">
+            <a href="/" class="btn btn-outline-secondary">继续购物</a>
+            <button id="checkoutBtn" class="btn btn-success">去结算</button>
+        </div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 网上书店系统 | 课程设计项目</p>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('checkoutBtn')?.addEventListener('click', function() {
+        if (confirm('确认下单吗？')) {
+            fetch('/order/create', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('下单成功！');
+                        window.location.href = '/orders';
+                    } else {
+                        alert('下单失败：' + data.message);
+                    }
+                });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网上书店 - 首页</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .book-card { margin-bottom: 20px; transition: transform 0.2s; }
+        .book-card:hover { transform: translateY(-5px); box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .price { color: #e4393c; font-size: 20px; font-weight: bold; }
+        .navbar { margin-bottom: 20px; }
+        footer { margin-top: 50px; padding: 20px 0; background: #f5f5f5; text-align: center; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">📚 网上书店</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <form class="d-flex mx-auto" action="/" method="get">
+                <input class="form-control me-2" type="search" name="keyword" placeholder="搜索图书..." style="width: 300px;">
+                <button class="btn btn-outline-light" type="submit">搜索</button>
+            </form>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">首页</a></li>
+                <li class="nav-item"><a class="nav-link" href="/cart">🛒 购物车</a></li>
+                <li th:if="${session.user == null}" class="nav-item">
+                    <a class="nav-link" href="/login">登录</a>
+                </li>
+                <li th:if="${session.user == null}" class="nav-item">
+                    <a class="nav-link" href="/register">注册</a>
+                </li>
+                <li th:if="${session.user != null}" class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                        欢迎, <span th:text="${session.user.username}"></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/orders">我的订单</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout">退出登录</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container my-4">
+    <div class="row">
+        <div th:each="book : ${books}" class="col-md-3">
+            <div class="card book-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title" th:text="${book.title}"></h5>
+                    <p class="card-text text-muted" th:text="${book.author}"></p>
+                    <p class="price">¥ <span th:text="${#numbers.formatDecimal(book.price, 1, 2)}"></span></p>
+                    <p class="text-muted small">库存: <span th:text="${book.stock}"></span></p>
+                    <form method="post" action="/cart/add">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        <input type="number" name="quantity" value="1" min="1" th:max="${book.stock}" class="form-control form-control-sm mb-2" style="width: 80px; margin: 0 auto;">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">加入购物车</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div th:if="${books.empty}" class="alert alert-info text-center">暂无图书，请稍后再来～</div>
+    </div>
+</main>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2024 网上书店系统 | 课程设计项目</p>
+    </div>
+</footer>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.2.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
